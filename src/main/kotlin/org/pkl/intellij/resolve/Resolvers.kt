@@ -339,7 +339,7 @@ object Resolvers {
             for (parameter in element.parameterList.elements) {
               if (
                 !visitor.visitIfNotNull(
-                  parameter.identifierName,
+                  parameter.typedIdentifier.identifierName,
                   parameter,
                   functionType.bindings,
                   context,
@@ -408,7 +408,7 @@ object Resolvers {
             }
             element.parameterList?.elements?.let { parameterList ->
               for (parameter in parameterList) {
-                if (!visitor.visitIfNotNull(parameter.identifierName, parameter, bindings, context))
+                if (!visitor.visitIfNotNull(parameter.typedIdentifier.identifierName, parameter, bindings, context))
                   return visitor.result to LookupMode.LEXICAL
               }
             }
@@ -442,7 +442,7 @@ object Resolvers {
         is PklMethod -> {
           element.parameterList?.elements?.let { parameterList ->
             for (parameter in parameterList) {
-              if (!visitor.visitIfNotNull(parameter.identifierName, parameter, bindings, context))
+              if (!visitor.visitIfNotNull(parameter.typedIdentifier.identifierName, parameter, bindings, context))
                 return visitor.result to LookupMode.LEXICAL
             }
           }

@@ -335,22 +335,24 @@ classMethod ::= docComment? annotationList methodHeader ('=' expr)? {
 // even though `read` is now a keyword
 private methodHeader ::= modifierList function (IDENTIFIER | read) typeParameterList? functionParameterList typeAnnotation? { pin = 2 }
 
-functionParameterList ::= SEP? '(' (typedIdentifier (',' typedIdentifier)* )?  ','? ')' {
+functionParameterList ::= SEP? '(' (parameter (',' parameter)* )?  ','? ')' {
   pin('.*') = 2
   implements = "org.pkl.intellij.psi.PklParameterList"
   methods = [
-    elements = "typedIdentifier"
+    elements = "parameter"
   ]
 }
 
 // Couldn't find a good way to handle errors here. Example:
 // a { b, <caret>
-objectBodyParameterList ::= typedIdentifier (',' typedIdentifier)* ','? '->' {
+objectBodyParameterList ::= parameter (',' parameter)* ','? '->' {
   implements = "org.pkl.intellij.psi.PklParameterList"
   methods = [
-    elements = "typedIdentifier"
+    elements = "parameter"
   ]
 }
+
+parameter ::=  '...'? typedIdentifier
 
 typedIdentifier ::= IDENTIFIER typeAnnotation? {
   implements = "org.pkl.intellij.psi.PklNavigableElement"
@@ -358,12 +360,14 @@ typedIdentifier ::= IDENTIFIER typeAnnotation? {
 }
 
 // No SEP allowed before '(' to avoid ambiguity between `foo(1)` and `foo;(1)` in object literal.
-argumentList ::= '(' (expr (',' expr)* ','?)? ')' {
+argumentList ::= '(' (argument (',' argument)* ','?)? ')' {
   pin = 1
   methods = [
-    elements = "expr"
+    elements = "argument"
   ]
 }
+
+argument ::= ('...' | '...?')? expr
 
 // For some reason, things go haywire when adding a recover for `annotation`.
 // For example, `class Foo {}` no longer parses.

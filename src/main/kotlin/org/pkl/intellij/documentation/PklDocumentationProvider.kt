@@ -221,10 +221,11 @@ class PklDocumentationProvider : AbstractDocumentationProvider() {
       var first = true
       for (parameter in parameterList.elements) {
         if (first) first = false else append(", ")
+        if (parameter.isVarArg) append("...")
         renderTypeAnnotation(
-          parameter,
-          parameter.identifier.text,
-          parameter.type,
+          parameter.typedIdentifier,
+          parameter.typedIdentifier.identifier.text,
+          parameter.typedIdentifier.type,
           originalElement,
           isProperty = true,
           resolveByName = false,

@@ -16,5 +16,5 @@
 package org.pkl.intellij.psi
 
 interface PklParameterList : PklElement {
-  val elements: List<PklTypedIdentifier>
+  val elements: List<PklParameter>
 }

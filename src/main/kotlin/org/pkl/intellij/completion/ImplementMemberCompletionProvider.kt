@@ -92,8 +92,8 @@ class ImplementMemberCompletionProvider : PklCompletionProvider() {
           } else {
             append(", ")
           }
-          append(param.identifier.text)
-          param.type?.let { type ->
+          append(param.typedIdentifier.identifier.text)
+          param.typedIdentifier.type?.let { type ->
             append(": ")
             append(type.text)
           }

@@ -211,10 +211,10 @@ private class ReplacementVisitor(
   private val usageImportList: PklImportList?,
 
   /** The deprecated element's method parameters, if any. */
-  private val declParameters: List<PklTypedIdentifier>?,
+  private val declParameters: List<PklParameter>?,
 
   /** The method arguments of the deprecated element's usage, if any. */
-  private val usageArguments: List<PklExpr>?,
+  private val usageArguments: List<PklArgument>?,
   private val project: Project,
 ) : PklRecursiveVisitor<Unit>() {
   /**
@@ -230,7 +230,7 @@ private class ReplacementVisitor(
     val propertyName = expr.memberNameText
 
     if (declParameters != null && usageArguments != null) {
-      val index = declParameters.indexOfFirst { it.identifierName == propertyName }
+      val index = declParameters.indexOfFirst { it.typedIdentifier.identifierName == propertyName }
       val argument = usageArguments.getOrNull(index)
       if (argument != null) {
         expr.replace(argument)
@@ -358,8 +358,9 @@ private fun renderMethod(myModule: PklModule, originalMethod: PklClassMethod): S
         } else {
           append(", ")
         }
-        append(param.nameIdentifier!!.text)
-        val type = param.type
+        if (param.isVarArg) append("...")
+        append(param.typedIdentifier.nameIdentifier!!.text)
+        val type = param.typedIdentifier.type
         if (type != null) {
           append(": ")
           appendType(type, myModule)

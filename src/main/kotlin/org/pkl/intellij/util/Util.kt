@@ -49,6 +49,7 @@ import java.util.concurrent.ExecutionException
 import java.util.regex.Pattern
 import kotlin.math.max
 import org.pkl.intellij.psi.PklAmendExpr
+import org.pkl.intellij.psi.PklArgument
 import org.pkl.intellij.psi.PklArgumentList
 import org.pkl.intellij.psi.PklBinExpr
 import org.pkl.intellij.psi.PklExpr
@@ -74,6 +75,8 @@ import org.pkl.intellij.psi.PklTypeTestExpr
 import org.pkl.intellij.psi.PklUnaryMinusExpr
 import org.pkl.intellij.psi.PklUnqualifiedAccessExpr
 import org.pkl.intellij.psi.escapedText
+import org.pkl.intellij.psi.isNullableSpread
+import org.pkl.intellij.psi.isSpread
 import org.pkl.parser.Lexer
 
 private const val SIGNIFICAND_MASK = 0x000fffffffffffffL
@@ -451,6 +454,15 @@ fun InputStream.copyToWithIndicator(
     bytesCopied += bytes
     bytes = read(buffer)
   }
+}
+
+fun PklArgument.toDisplayText(): String {
+  val argType = when {
+    isSpread -> "..."
+    isNullableSpread -> "...?"
+    else -> ""
+  }
+  return "${argType}${expr.toDisplayText()}"
 }
 
 fun PklExpr.toDisplayText(): String? {

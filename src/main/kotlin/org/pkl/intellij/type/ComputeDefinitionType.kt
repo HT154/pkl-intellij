@@ -163,18 +163,20 @@ fun PsiElement?.computeResolvedImportType(
                   }
                 }
               }
-              is PklParameterList ->
-                when (val parameterListOwner = identifierOwner.parent) {
+              is PklParameter ->
+                when (val parameterListOwner = identifierOwner.parent.parent) {
                   is PklFunctionLiteral -> {
                     val functionType =
                       parameterListOwner.inferExprTypeFromContext(base, bindings, context)
-                    getFunctionParameterType(this, identifierOwner, functionType, base, context)
+                    getFunctionParameterType(identifierOwner,
+                      identifierOwner.parent as PklParameterList, functionType, base, context)
                   }
                   is PklObjectBody ->
                     when (val objectBodyOwner = parameterListOwner.parent) {
                       is PklExpr -> {
                         val functionType = objectBodyOwner.computeExprType(base, bindings, context)
-                        getFunctionParameterType(this, identifierOwner, functionType, base, context)
+                        getFunctionParameterType(identifierOwner,
+                          identifierOwner.parent as PklParameterList, functionType, base, context)
                       }
                       is PklObjectBodyOwner -> {
                         @Suppress("BooleanLiteralArgument")
@@ -186,7 +188,8 @@ fun PsiElement?.computeResolvedImportType(
                             false,
                             false,
                           )
-                        getFunctionParameterType(this, identifierOwner, functionType, base, context)
+                        getFunctionParameterType(identifierOwner,
+                          identifierOwner.parent as PklParameterList, functionType, base, context)
                       }
                       else -> Type.Unknown
                     }
@@ -203,7 +206,7 @@ fun PsiElement?.computeResolvedImportType(
 }
 
 private fun getFunctionParameterType(
-  parameter: PklTypedIdentifier,
+  parameter: PklParameter,
   parameterList: PklParameterList,
   functionType: Type,
   base: PklBaseModule,

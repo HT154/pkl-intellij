@@ -404,7 +404,7 @@ private fun PsiElement.doComputeExprType(
         }
       }
       is PklFunctionLiteral -> {
-        val parameterTypes = parameterList.elements.map { it.type.toType(base, bindings, context) }
+        val parameterTypes = parameterList.elements.map { it.typedIdentifier.type.toType(base, bindings, context) }
         val returnType = expr.computeExprType(base, bindings, context)
         when (parameterTypes.size) {
           0 -> base.function0Type.withTypeArguments(parameterTypes + returnType)

@@ -105,7 +105,7 @@ object ResolveVisitors {
                 )
               else mapOf()
             result = parameters.map {
-              it.type.toType(
+              it.typedIdentifier.type.toType(
                 base,
                 effectiveBindings,
                 context,
@@ -314,7 +314,7 @@ object ResolveVisitors {
                   else {
                     val enhancedBindings = bindings.toMutableMap()
                     val parameterTypes = parameters.map { param ->
-                      param.type?.toType(base, bindings, context, true, receiverType)
+                      param.typedIdentifier.type?.toType(base, bindings, context, true, receiverType)
                         ?: Type.Unknown
                     }
                     val argumentTypes = arguments.map { param ->

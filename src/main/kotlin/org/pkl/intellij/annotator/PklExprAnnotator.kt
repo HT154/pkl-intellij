@@ -671,11 +671,11 @@ class PklExprAnnotator : PklAnnotator() {
         for (idx in argCount until paramCount) {
           val message = buildString {
             append("Missing argument for ")
-            renderTypedIdentifier(params[idx], mapOf())
+            renderTypedIdentifier(params[idx].typedIdentifier, mapOf())
           }
           val htmlMessage = buildString {
             append("Missing argument for ")
-            code { renderTypedIdentifier(params[idx], mapOf()) }
+            code { renderTypedIdentifier(params[idx].typedIdentifier, mapOf()) }
           }
 
           holder

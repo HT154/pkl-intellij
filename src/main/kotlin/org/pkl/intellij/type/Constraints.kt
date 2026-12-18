@@ -25,10 +25,20 @@ import org.pkl.intellij.type.ConstraintValue.*
 import org.pkl.intellij.util.escapeString
 import org.pkl.intellij.util.isMathematicalInteger
 
+fun List<PklArgument>.toConstraintArgs(
+  base: PklBaseModule,
+  context: PklProject?,
+): List<ConstraintExpr> = map { it.expr.toConstraintExpr(base, context) }
+
 fun List<PklExpr>.toConstraintExprs(
   base: PklBaseModule,
   context: PklProject?,
 ): List<ConstraintExpr> = map { it.toConstraintExpr(base, context) }
+
+//fun List<PklExpr>.toConstraintExprs(
+//  base: PklBaseModule,
+//  context: PklProject?,
+//): List<ConstraintExpr> = map { it.toConstraintExpr(base, context) }
 
 fun PklExpr?.toConstraintExpr(base: PklBaseModule, context: PklProject?): ConstraintExpr {
   return when (this) {
@@ -226,9 +236,9 @@ fun PklExpr?.toConstraintExpr(base: PklBaseModule, context: PklProject?): Constr
                       else -> Error
                     }
                   }
-                base.listConstructor -> ListExpr(arguments.toConstraintExprs(base, context))
-                base.setConstructor -> SetExpr(arguments.toConstraintExprs(base, context))
-                base.mapConstructor -> MapExpr(arguments.toConstraintExprs(base, context))
+                base.listConstructor -> ListExpr(arguments.toConstraintArgs(base, context))
+                base.setConstructor -> SetExpr(arguments.toConstraintArgs(base, context))
+                base.mapConstructor -> MapExpr(arguments.toConstraintArgs(base, context))
                 else -> Error
               }
             base.booleanType.psi ->
@@ -1733,25 +1743,25 @@ sealed class ConstraintExpr {
 }
 
 private inline fun expectOneArg(
-  arguments: List<PklExpr>,
+  arguments: List<PklArgument>,
   base: PklBaseModule,
   builder: (ConstraintExpr) -> ConstraintExpr,
 ): ConstraintExpr =
   when (arguments.size) {
     // no need to pass on context; constraint support only operates on stdlib types.
-    1 -> builder(arguments[0].toConstraintExpr(base, null))
+    1 -> builder(arguments[0].expr.toConstraintExpr(base, null))
     else -> Error
   }
 
 private inline fun expectTwoArgs(
-  arguments: List<PklExpr>,
+  arguments: List<PklArgument>,
   base: PklBaseModule,
   builder: (ConstraintExpr, ConstraintExpr) -> ConstraintExpr,
 ): ConstraintExpr =
   when (arguments.size) {
     // no need to pass on context; constraint support only operates on stdlib types.
     2 ->
-      builder(arguments[0].toConstraintExpr(base, null), arguments[1].toConstraintExpr(base, null))
+      builder(arguments[0].expr.toConstraintExpr(base, null), arguments[1].expr.toConstraintExpr(base, null))
     else -> Error
   }
 

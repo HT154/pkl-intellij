@@ -24,7 +24,7 @@ import org.pkl.intellij.psi.*
 import org.pkl.intellij.resolve.ResolveVisitors
 
 class PklParameterInfoHandler :
-  ParameterInfoHandlerWithTabActionSupport<PklArgumentList, PklParameterList, PklExpr> {
+  ParameterInfoHandlerWithTabActionSupport<PklArgumentList, PklParameterList, PklArgument> {
   companion object {
     val stopSearchClasses =
       setOf(PklMethod::class.java, PklProperty::class.java, PklObjectBody::class.java)
@@ -45,7 +45,7 @@ class PklParameterInfoHandler :
 
   override fun getArgListStopSearchClasses(): Set<Class<*>> = stopSearchClasses
 
-  override fun getActualParameters(argumentList: PklArgumentList): Array<PklExpr> =
+  override fun getActualParameters(argumentList: PklArgumentList): Array<PklArgument> =
     argumentList.elements.toTypedArray()
 
   override fun getArgumentListClass(): Class<PklArgumentList> = PklArgumentList::class.java
@@ -79,10 +79,11 @@ class PklParameterInfoHandler :
 
     val parameters = parameterList.elements
     for ((index, parameter) in parameters.withIndex()) {
+      val typedIdentifier = parameter.typedIdentifier
       if (first) first = false else builder.append(", ")
       if (index == currentParameterIndex) startOffset = builder.length
-      builder.append(parameter.identifier.text)
-      val type = parameter.type?.unknownToNull()
+      builder.append(typedIdentifier.identifier.text)
+      val type = typedIdentifier.type?.unknownToNull()
       if (type != null) {
         // TODO: get bindings from context
         builder.append(": ").renderType(type, mapOf())

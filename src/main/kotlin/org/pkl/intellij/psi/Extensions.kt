@@ -259,6 +259,15 @@ inline fun <reified T : PsiElement> PsiElement.nonStrictParentOfType(): T? {
   }
 }
 
+val PklParameter.isVarArg: Boolean
+  get() = firstChildToken() == PklElementTypes.SPREAD
+
+val PklArgument.isSpread: Boolean
+  get() = firstChildToken() == PklElementTypes.SPREAD
+
+val PklArgument.isNullableSpread: Boolean
+  get() = firstChildToken() == PklElementTypes.QSPREAD
+
 val PklReadExpr.isNullable: Boolean
   get() = firstChildTokenType() == PklElementTypes.READ_OR_NULL
 
@@ -288,7 +297,7 @@ fun PklMethod.isVarArgs(base: PklBaseModule): Boolean {
   val lastParam = parameterList?.elements?.lastOrNull() ?: return false
   val lastParamType =
     // optimization: varargs is only available in stdlib, no need to provide context.
-    lastParam.type.toType(base, mapOf(), null).toClassType(base, null)
+    lastParam.typedIdentifier.type.toType(base, mapOf(), null).toClassType(base, null)
   return lastParamType != null && lastParamType.classEquals(varArgsType)
 }
 
@@ -793,12 +802,12 @@ fun Appendable.renderParameterTypeList(
     var first = true
     for (parameter in parameterList.elements) {
       if (first) first = false else append(", ")
-      val type = parameter.type?.unknownToNull()
+      val type = parameter.typedIdentifier.type?.unknownToNull()
       if (type != null) {
         renderType(type, bindings, nameRenderer, receiverType)
       } else {
         // render parameter name, which is more informative than `unknown` type
-        append(parameter.identifier.text)
+        append(parameter.typedIdentifier.identifier.text)
       }
     }
   }
@@ -819,7 +828,8 @@ fun Appendable.renderParameterList(
     var first = true
     for (parameter in parameterList.elements) {
       if (first) first = false else append(", ")
-      renderTypedIdentifier(parameter, bindings, nameRenderer)
+      if (parameter.isVarArg) append("...")
+      renderTypedIdentifier(parameter.typedIdentifier, bindings, nameRenderer)
     }
   }
 

@@ -234,7 +234,7 @@ object PklPsiFactory {
 
   fun createTypedIdentifier(project: Project, name: String): PklTypedIdentifier {
     val module = createModule("function a($name) = 0", project)
-    return module.methods.first().parameterList!!.elements.first()
+    return module.methods.first().parameterList!!.elements.first().typedIdentifier
   }
 
   fun createClassWithProperties(
